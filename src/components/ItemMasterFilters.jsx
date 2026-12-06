@@ -57,17 +57,15 @@ function ItemMasterFilters({
 
         {/* Controls Cluster */}
         <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
-          {/* Classification Segmented Tabs - horizontally scrollable on mobile */}
+          {/* Classification Segmented Tabs */}
           <div className="flex w-full overflow-x-auto rounded-xl bg-slate-100 p-1 text-xs sm:w-auto scrollbar-none touch-pan-x">
-            {/* All */}
             <button
               type="button"
               onClick={() => onTypeFilterChange('all')}
-              className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all duration-200 cursor-pointer ${
-                typeFilter === 'all'
-                  ? 'bg-white text-slate-900 shadow-2xs font-semibold hover:shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 hover:shadow-2xs'
-              }`}
+              className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all duration-200 cursor-pointer ${typeFilter === 'all'
+                ? 'bg-white text-slate-900 shadow-2xs font-semibold hover:shadow-xs'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 hover:shadow-2xs'
+                }`}
             >
               <span>All</span>
               <span className="rounded-full bg-slate-200/80 px-1.5 py-0.2 text-[10px] text-slate-700">
@@ -75,70 +73,61 @@ function ItemMasterFilters({
               </span>
             </button>
 
-            {/* Finished Goods */}
             <button
               type="button"
               onClick={() => onTypeFilterChange('finished_good')}
-              className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all duration-200 cursor-pointer ${
-                typeFilter === 'finished_good'
-                  ? 'bg-[#193b35] text-white shadow-2xs font-semibold hover:bg-[#234f47] hover:shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-[#193b35]/8'
-              }`}
+              className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all duration-200 cursor-pointer ${typeFilter === 'finished_good'
+                ? 'bg-[#193b35] text-white shadow-2xs font-semibold hover:bg-[#234f47] hover:shadow-xs'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-[#193b35]/8'
+                }`}
             >
               <PackageCheck size={13} />
               <span>Finished</span>
               <span
-                className={`rounded-full px-1.5 py-0.2 text-[10px] ${
-                  typeFilter === 'finished_good'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-slate-200/80 text-slate-700'
-                }`}
+                className={`rounded-full px-1.5 py-0.2 text-[10px] ${typeFilter === 'finished_good'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-slate-200/80 text-slate-700'
+                  }`}
               >
                 {finishedCount}
               </span>
             </button>
 
-            {/* Semi-Finished */}
             <button
               type="button"
               onClick={() => onTypeFilterChange('semi_finished')}
-              className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all duration-200 cursor-pointer ${
-                typeFilter === 'semi_finished'
-                  ? 'bg-[#8f4724] text-white shadow-2xs font-semibold hover:bg-[#a6532a] hover:shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-[#8f4724]/8'
-              }`}
+              className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all duration-200 cursor-pointer ${typeFilter === 'semi_finished'
+                ? 'bg-[#8f4724] text-white shadow-2xs font-semibold hover:bg-[#a6532a] hover:shadow-xs'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-[#8f4724]/8'
+                }`}
             >
               <Layers size={13} />
               <span>Semi-Finished</span>
               <span
-                className={`rounded-full px-1.5 py-0.2 text-[10px] ${
-                  typeFilter === 'semi_finished'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-slate-200/80 text-slate-700'
-                }`}
+                className={`rounded-full px-1.5 py-0.2 text-[10px] ${typeFilter === 'semi_finished'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-slate-200/80 text-slate-700'
+                  }`}
               >
                 {semiFinishedCount}
               </span>
             </button>
 
-            {/* Raw Material */}
             <button
               type="button"
               onClick={() => onTypeFilterChange('raw_material')}
-              className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all duration-200 cursor-pointer ${
-                typeFilter === 'raw_material'
-                  ? 'bg-sky-700 text-white shadow-2xs font-semibold hover:bg-sky-800 hover:shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-sky-50'
-              }`}
+              className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all duration-200 cursor-pointer ${typeFilter === 'raw_material'
+                ? 'bg-sky-700 text-white shadow-2xs font-semibold hover:bg-sky-800 hover:shadow-xs'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-sky-50'
+                }`}
             >
               <Boxes size={13} />
               <span>Raw Material</span>
               <span
-                className={`rounded-full px-1.5 py-0.2 text-[10px] ${
-                  typeFilter === 'raw_material'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-slate-200/80 text-slate-700'
-                }`}
+                className={`rounded-full px-1.5 py-0.2 text-[10px] ${typeFilter === 'raw_material'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-slate-200/80 text-slate-700'
+                  }`}
               >
                 {rawMaterialCount}
               </span>
@@ -147,7 +136,6 @@ function ItemMasterFilters({
 
           {/* Secondary Controls Group (Dropdowns & Reset) */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
-            {/* Unit of Measure Dropdown */}
             {uomOptions.length > 0 && (
               <div className="group relative flex-1 sm:flex-initial min-w-[130px]">
                 <select
@@ -175,7 +163,6 @@ function ItemMasterFilters({
               </div>
             )}
 
-            {/* Sort Dropdown */}
             <div className="group relative flex-1 sm:flex-initial min-w-[140px]">
               <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 transition-colors duration-200 group-hover:text-slate-600">
                 <ArrowUpDown size={13} />
