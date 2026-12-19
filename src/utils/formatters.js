@@ -21,3 +21,9 @@ export function formatDate(dateString) {
     return dateString
   }
 }
+
+export function formatQty(value) {
+  const num = Number(value ?? 0)
+  if (!Number.isFinite(num)) return '0'
+  return num.toLocaleString(undefined, { maximumFractionDigits: 4 })
+}
