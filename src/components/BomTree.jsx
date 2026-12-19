@@ -12,11 +12,15 @@ import {
   Tag,
   CornerDownRight,
   Layers,
+  CheckCircle2,
+  X,
 } from 'lucide-react'
 import { fetchBomCatalogData, fetchExplodedBomTree } from '../services/bom'
 import { getItemTypeBadge } from '../utils/itemTypes'
 import BomTreeKpi from './BomTreeKpi'
 import BomTreeControls from './BomTreeControls'
+import BomLineFormModal from './BomLineFormModal'
+import DeleteBomLineModal from './DeleteBomLineModal'
 import { formatQty } from '../utils/formatters'
 
 function getExpandableKeys(nodes = []) {
@@ -51,6 +55,7 @@ function flattenVisibleTree(nodes = [], expandedKeys, expandAll = false) {
 }
 
 function BomTree() {
+  const [allItems, setAllItems] = useState([])
   const [eligibleParents, setEligibleParents] = useState([])
   const [bomLines, setBomLines] = useState([])
   const [selectedItemId, setSelectedItemId] = useState('')
@@ -64,9 +69,15 @@ function BomTree() {
   const [loadingCatalog, setLoadingCatalog] = useState(true)
   const [calculatingBom, setCalculatingBom] = useState(false)
   const [error, setError] = useState(null)
+  const [toastMessage, setToastMessage] = useState(null)
+
+  const [formTargetParent, setFormTargetParent] = useState(null)
+  const [editingNode, setEditingNode] = useState(null)
+  const [deletingNode, setDeletingNode] = useState(null)
 
   const syncCatalog = useCallback((data) => {
     const parents = data.eligibleParents || []
+    setAllItems(data.items || [])
     setEligibleParents(parents)
     setBomLines(data.bomLines || [])
     setSelectedItemId((prev) => (prev && parents.some((p) => p.id === prev) ? prev : parents[0]?.id || ''))
@@ -156,6 +167,40 @@ function BomTree() {
     })
   }
 
+  useEffect(() => {
+    if (!toastMessage) return
+    const timer = setTimeout(() => setToastMessage(null), 4000)
+    return () => clearTimeout(timer)
+  }, [toastMessage])
+
+  const openAddModal = (parent) => {
+    if (!parent) return
+    setEditingNode(null)
+    setFormTargetParent(parent)
+  }
+
+  const openEditModal = (node) => {
+    const parent = allItems.find((it) => it.id === node.parentItemId) || selectedItem
+    setFormTargetParent(parent)
+    setEditingNode(node)
+  }
+
+  const handleBomSaved = async (savedLine, action) => {
+    const code = savedLine?.component?.code || 'Component'
+    setToastMessage(
+      action === 'updated'
+        ? `BOM line for "${code}" was updated.`
+        : `Component "${code}" was added to BOM.`
+    )
+    await loadCatalog()
+  }
+
+  const handleBomDeleted = async (node) => {
+    setDeletingNode(null)
+    setToastMessage(`Removed "${node.component_code}" from BOM.`)
+    await loadCatalog()
+  }
+
   const isLoadingView = loadingCatalog || (calculatingBom && flatNodes.length === 0)
 
   return (
@@ -187,6 +232,7 @@ function BomTree() {
 
           <button
             type="button"
+            onClick={() => openAddModal(selectedItem)}
             disabled={!selectedItem}
             className="inline-flex h-9.5 items-center gap-2 rounded-lg bg-[#193b35] px-4 text-xs font-semibold text-white shadow-xs hover:bg-[#234f47] disabled:opacity-50 cursor-pointer transition-colors"
           >
@@ -195,6 +241,23 @@ function BomTree() {
           </button>
         </div>
       </div>
+
+      {toastMessage && (
+        <div className="mb-6 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/90 p-4 text-sm text-emerald-800 shadow-sm animate-in fade-in duration-200">
+          <div className="flex items-center gap-3">
+            <CheckCircle2 size={18} className="shrink-0 text-emerald-600" />
+            <span className="font-medium">{toastMessage}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setToastMessage(null)}
+            className="rounded-md p-1 hover:opacity-80 cursor-pointer"
+            aria-label="Dismiss message"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
 
       {error && (
         <div className="mb-6 flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50/80 p-4 text-sm text-rose-800">
@@ -290,6 +353,14 @@ function BomTree() {
                     <p className="mt-1 text-xs text-slate-500">
                       This product does not have any components assigned yet.
                     </p>
+                    <button
+                      type="button"
+                      onClick={() => openAddModal(selectedItem)}
+                      className="mt-3.5 inline-flex items-center gap-1.5 rounded-lg bg-[#193b35] px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs hover:bg-[#234f47] cursor-pointer"
+                    >
+                      <Plus size={14} />
+                      <span>Add First Component</span>
+                    </button>
                   </td>
                 </tr>
               ) : visibleRows.length === 0 ? (
@@ -403,6 +474,15 @@ function BomTree() {
                           {isSemiFinished && (
                             <button
                               type="button"
+                              onClick={() =>
+                                openAddModal(
+                                  allItems.find((it) => it.id === node.component_id) || {
+                                    id: node.component_id,
+                                    code: node.component_code,
+                                    name: node.component_name,
+                                  }
+                                )
+                              }
                               title={`Add sub-component under ${node.component_code}`}
                               className="flex size-7 items-center justify-center rounded-lg text-slate-500 hover:bg-emerald-50 hover:text-emerald-700 cursor-pointer"
                             >
@@ -411,6 +491,7 @@ function BomTree() {
                           )}
                           <button
                             type="button"
+                            onClick={() => openEditModal(node)}
                             disabled={!node.bomLineId}
                             title={`Edit BOM line for ${node.component_name}`}
                             className="flex size-7 items-center justify-center rounded-lg text-slate-500 hover:bg-[#193b35]/10 hover:text-[#193b35] disabled:opacity-40 cursor-pointer"
@@ -419,6 +500,7 @@ function BomTree() {
                           </button>
                           <button
                             type="button"
+                            onClick={() => setDeletingNode(node)}
                             disabled={!node.bomLineId}
                             title={`Remove ${node.component_name} from BOM`}
                             className="flex size-7 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40 cursor-pointer"
@@ -448,6 +530,32 @@ function BomTree() {
           <span className="text-[11px] text-slate-400">MiniERP &bull; Dynamic Postgres BOM Explosion</span>
         </div>
       </section>
+
+      {formTargetParent && (
+        <BomLineFormModal
+          key={editingNode?.bomLineId || `new-${formTargetParent.id}`}
+          isOpen={Boolean(formTargetParent)}
+          onClose={() => {
+            setFormTargetParent(null)
+            setEditingNode(null)
+          }}
+          onSuccess={handleBomSaved}
+          parentItem={formTargetParent}
+          items={allItems}
+          bomLines={bomLines}
+          editingNode={editingNode}
+        />
+      )}
+
+      {deletingNode && (
+        <DeleteBomLineModal
+          isOpen={Boolean(deletingNode)}
+          node={deletingNode}
+          parentItem={allItems.find((it) => it.id === deletingNode.parentItemId) || selectedItem}
+          onClose={() => setDeletingNode(null)}
+          onSuccess={handleBomDeleted}
+        />
+      )}
     </main>
   )
 }
