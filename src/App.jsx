@@ -7,7 +7,7 @@ import BomTree from './components/BomTree'
 import SalesOrders from './components/SalesOrders'
 import Inventory from './components/Inventory'
 import ProductionOrders from './components/ProductionOrders'
-import PurchasingPlan from './components/PurchasingPlan'
+import PurchaseOrders from './components/PurchaseOrders'
 
 function App() {
   const [activePage, setActivePage] = useState('dashboard')
@@ -18,7 +18,7 @@ function App() {
     salesOrders: <SalesOrders />,
     inventory: <Inventory />,
     productionOrders: <ProductionOrders />,
-    purchasingPlan: <PurchasingPlan />,
+    purchaseOrders: <PurchaseOrders />,
   }
 
   return (

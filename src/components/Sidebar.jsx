@@ -18,7 +18,7 @@ const navigation = [
   { id: 'salesOrders', label: 'Sales Orders', icon: ShoppingCart },
   { id: 'inventory', label: 'Inventory', icon: Warehouse },
   { id: 'productionOrders', label: 'Production Orders', icon: Factory },
-  { id: 'purchasingPlan', label: 'Purchasing Plan (MRP)', icon: ClipboardList },
+  { id: 'purchaseOrders', label: 'Purchase Orders', icon: ClipboardList },
 ]
 
 function Sidebar({ activePage, onNavigate }) {
